@@ -2,9 +2,8 @@
  * ATM event listener.
  */
 
-const CryptoService = nodeRequire('./src/services/crypto.js');
-
-let crypto = new CryptoService(settings, log);
+// Share the cryptographic service owned by the ATM controller.
+const crypto = atm.crypto;
 
 ipc.on('atm-process-host-message', (event, message) => {
   var response_message = atm.processHostMessage(message);

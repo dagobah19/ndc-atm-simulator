@@ -9,9 +9,13 @@ $(function () {
   const mousetrap = nodeRequire('mousetrap');
   const path = nodeRequire('path')
 
-  image_path = settings.get('image_path');
-  if(image_path)
-    image_path = image_path[0];
+  const defaultScreenImage = 'img/electronlogo.png';
+
+  $('#screen').on('error', function () {
+    if ($(this).attr('src') !== defaultScreenImage) {
+      $(this).attr('src', defaultScreenImage);
+    }
+  });
 
   /**
    * Navigation
@@ -105,9 +109,14 @@ $(function () {
       replaceOnScreenText();
 
       // Changing image
-      $('#screen').attr("src", image_path + '/' + image);
-    }
-  })
+      const imageSource = resolveScreenImage(image);
+
+      $('#screen').attr(
+        'src',
+        imageSource || defaultScreenImage
+      );
+          }
+        })
 
   setInterval(function() {
     replaceOnScreenText();

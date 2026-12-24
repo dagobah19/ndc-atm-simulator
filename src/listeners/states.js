@@ -5,6 +5,42 @@ const Trace = nodeRequire('atm-trace');
 const ATM = nodeRequire('./src/controllers/atm.js');
 const StatesHistory = nodeRequire('./src/services/history.js');
 
+function resolveScreenImage(filename) {
+  const path = nodeRequire('path');
+  const { pathToFileURL } = nodeRequire('url');
+
+  const savedPath = settings.get('image_path');
+
+  const directory = Array.isArray(savedPath)
+    ? savedPath[0]
+    : savedPath;
+
+  if (
+    typeof directory !== 'string' ||
+    !directory.trim() ||
+    typeof filename !== 'string' ||
+    !filename.trim()
+  ) {
+    return null;
+  }
+
+  const root = path.resolve(directory.trim());
+  const target = path.resolve(root, filename.trim());
+  const relative = path.relative(root, target);
+
+  // Keep image references inside the configured directory.
+  if (
+    !relative ||
+    relative === '..' ||
+    relative.startsWith('..' + path.sep) ||
+    path.isAbsolute(relative)
+  ) {
+    return null;
+  }
+
+  return pathToFileURL(target).href;
+}
+
 //let log = new Log();
 let trace = new Trace();
 const atm = new ATM(settings, log);
@@ -87,18 +123,26 @@ $(function(){
     redrawStateHistory();
   }
 
-  /**
-   * [updateScreen description]
-   * @param  {[type]} screen [description]
-   * @return {[type]}        [description]
-   */
-  function updateScreen(screen){
-    if(screen && screen.actions){      
-      screen.actions.forEach((element) => {
-        if(element.display_image)
-          $('#states-screen').attr('src', '/home/tim/share/screens/' + element.display_image);
+  function updateScreen(screen) {
+    const preview = $('#states-screen');
+    const fallback = 'img/electronlogo.png';
+
+    preview.off('error.atmPreview')
+      .one('error.atmPreview', function () {
+        $(this).attr('src', fallback);
+      });
+
+    let source = null;
+
+    if (screen && Array.isArray(screen.actions)) {
+      screen.actions.forEach(function (element) {
+        if (element.display_image) {
+          source = resolveScreenImage(element.display_image);
+        }
       });
     }
+
+    preview.attr('src', source || fallback);
   }
 
   function redrawStateHistory(){

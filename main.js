@@ -20,6 +20,13 @@ electron.app.once('ready', function () {
     // Don't show the window until it ready, this prevents any white flickering
     show: false,
     icon: path.join(__dirname, '/img/icon.png'),
+
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false,
+      enableRemoteModule: true
+    },
+
     title: 'Electron ATM'
   })
 

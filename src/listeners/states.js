@@ -1,5 +1,3 @@
-const StatesService = nodeRequire('atm-states');
-const ScreensService = nodeRequire('atm-screens');
 const settings = nodeRequire('electron-settings');
 const Trace = nodeRequire('atm-trace');
 const ATM = nodeRequire('./src/controllers/atm.js');
@@ -45,8 +43,9 @@ function resolveScreenImage(filename) {
 let trace = new Trace();
 const atm = new ATM(settings, log);
 
-const states = new StatesService(settings, log, trace);
-let screens = new ScreensService(settings, log);
+// Share the active ATM controller's state and screen services.
+const states = atm.states;
+const screens = atm.screens;
 
 const options = {
   edges: {
@@ -66,48 +65,122 @@ const options = {
   physics: false,
 };
 
-let nodes = states.getNodes();
-nodes.forEach(node => {
-  node['size'] = 160;
+// --------------------------------------------------
+// State graph initialization
+// --------------------------------------------------
 
-  switch(node.label[4]){
-  case 'J':
-    node['color'] = 'lightcoral';
-    break;
+const container = document.getElementById('mynetwork');
 
-  case 'I':
-    node['color'] = 'palegreen';
-    break;
+const graph = new vis.Network(
+  container,
+  {
+    nodes: [],
+    edges: []
+  },
+  options
+);
 
-  default:
-    node['color'] = 'silver';
+function refreshStateGraph() {
+  const initialState = states.get('000');
+
+  // A fresh ATM may not have received a state table yet.
+  if (!initialState) {
+    graph.setData({
+      nodes: [],
+      edges: []
+    });
+
+    console.info(
+      '[ATM] No initial state 000 available. ' +
+      'Waiting for state table download.'
+    );
+
+    return false;
   }
 
-  node['shape'] = 'box';
-  node['font'] = {'size': '32', 'face': 'monospace', 'align': 'center'};
-  node['heightConstraint'] = { minimum: 100 };
-  node['widthConstraint'] = { minimum: 100 };
-});
+  const nodes = states.getNodes();
 
-let edges = states.getEdges();
-edges.forEach( edge => {
-  edge['arrows'] = 'to';
-  edge['physics'] = false;
-  edge['smooth'] = {'type': 'cubicBezier'};
-});
+  nodes.forEach(node => {
+    node.size = 160;
 
-let container = document.getElementById('mynetwork');
-let data = {'nodes': nodes, 'edges': edges};
-let graph = new vis.Network(container, data, options);
+    switch (node.label[4]) {
+      case 'J':
+        node.color = 'lightcoral';
+        break;
+
+      case 'I':
+        node.color = 'palegreen';
+        break;
+
+      default:
+        node.color = 'silver';
+    }
+
+    node.shape = 'box';
+
+    node.font = {
+      size: 32,
+      face: 'monospace',
+      align: 'center'
+    };
+
+    node.heightConstraint = {
+      minimum: 100
+    };
+
+    node.widthConstraint = {
+      minimum: 100
+    };
+  });
+
+  const edges = states.getEdges();
+
+  edges.forEach(edge => {
+    edge.arrows = 'to';
+    edge.physics = false;
+
+    edge.smooth = {
+      type: 'cubicBezier'
+    };
+  });
+
+  graph.setData({
+    nodes,
+    edges
+  });
+
+  return true;
+}
+
+refreshStateGraph();
 
 $(function(){
   const mousetrap = nodeRequire('mousetrap');
   let history = new StatesHistory(15);
 
-  function updateState(state){
-    if(!state)
+  // Rebuild the navigator using the latest downloaded states.
+  $('#states-button-menu').on('click', function () {
+    refreshStateGraph();
+    updateState(atm.getCurrentState());
+  });
+
+  function updateState(state) {
+    if (!state) {
       state = states.get('000');
-    
+    }
+
+    // No state table has been loaded yet.
+    if (!state || !states.get('000')) {
+      $('#state-details').text(
+        'No ATM states loaded. Waiting for host download.'
+      );
+
+      $('#states-to').empty();
+      $('#states-history').empty();
+
+      return;
+    }
+
     graph.focus(
       state.get('number'), 
       {

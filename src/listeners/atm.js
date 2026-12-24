@@ -6,11 +6,21 @@
 const crypto = atm.crypto;
 
 ipc.on('atm-process-host-message', (event, message) => {
-  var response_message = atm.processHostMessage(message);
+  const hadInitialState = Boolean(atm.states.get('000'));
+
+  const response_message = atm.processHostMessage(message);
+
   if (response_message) {
     ipc.send('build-message-to-host', response_message);
   }
-})
+
+  // Refresh when the initial state becomes available.
+  if (!hadInitialState && atm.states.get('000')) {
+    console.info('[ATM] Initial state table received.');
+
+    refreshStateGraph();
+  }
+});
 
 ipc.on('atm-process-fdk-pressed', (event, button) => {
   atm.processFDKButtonPressed(button)

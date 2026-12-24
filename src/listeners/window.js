@@ -9,9 +9,13 @@ $(function () {
   const mousetrap = nodeRequire('mousetrap');
   const path = nodeRequire('path')
 
-  image_path = settings.get('image_path');
-  if(image_path)
-    image_path = image_path[0];
+  const defaultScreenImage = 'img/electronlogo.png';
+
+  $('#screen').on('error', function () {
+    if ($(this).attr('src') !== defaultScreenImage) {
+      $(this).attr('src', defaultScreenImage);
+    }
+  });
 
   /**
    * Navigation
@@ -105,9 +109,14 @@ $(function () {
       replaceOnScreenText();
 
       // Changing image
-      $('#screen').attr("src", image_path + '/' + image);
-    }
-  })
+      const imageSource = resolveScreenImage(image);
+
+      $('#screen').attr(
+        'src',
+        imageSource || defaultScreenImage
+      );
+          }
+        })
 
   setInterval(function() {
     replaceOnScreenText();
@@ -193,10 +202,16 @@ $(function () {
   ['master', 'pin'].forEach((type) => {
     keys[type] = '';
     setInterval(function() {
-      if(crypto.getKey(type)[0] != keys[type]){
-        keys[type] = cards.decorateCardNumber(crypto.getKey(type)[0]);
-        $('#' + type + '-key').val(keys[type]);
-        $('#' + type + '-key-cv').val(crypto.getKey(type)[1]);
+      const [keyValue, checkValue] = atmCrypto.getKey(type);
+
+      const formattedKey = cards.decorateCardNumber(keyValue);
+
+      if (formattedKey !== keys[type]) {
+        keys[type] = formattedKey;
+
+        $('#' + type + '-key').val(formattedKey);
+
+        $('#' + type + '-key-cv').val(checkValue);
       }
     }, 500);
   });

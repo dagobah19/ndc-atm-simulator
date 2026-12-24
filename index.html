@@ -123,7 +123,16 @@
             <legend>Keys</legend>
             <div class="form-group col-md-9">
               <label for="settings-master-key">Terminal Master Key</label>
-              <input type="text" class="form-control" name="settings-master-key" id="settings-master-key" placeholder="0A0F 0A0F 0A0F 0A0F 0A0F 0A0F 0A0F 0A0F" title="3DES Double Length Key (32 hex characters) required" minlength="32" maxlength="32" required>
+              <input
+                type="text"
+                class="form-control"
+                name="settings-master-key"
+                id="settings-master-key"
+                placeholder="32 hexadecimal characters"
+                title="Enter a 32-character hexadecimal master key"
+                autocomplete="off"
+                spellcheck="false"
+                required>
             </div>
 
             <div class="form-group col-md-3">
@@ -133,7 +142,16 @@
 
             <div class="form-group col-md-9">
               <label for="settings-pin-key">Communications Key (Terminal PIN Key)</label>
-              <input type="text" class="form-control" name="settings-pin-key" id="settings-pin-key" placeholder="0A0F 0A0F 0A0F 0A0F 0A0F 0A0F 0A0F 0A0F" title="3DES Double Length Key (32 hex characters) required" minlength="32" maxlength="32" required>
+              <input
+                type="text"
+                class="form-control"
+                name="settings-pin-key"
+                id="settings-pin-key"
+                placeholder="32 hexadecimal characters"
+                title="Enter a 32-character hexadecimal PIN key"
+                autocomplete="off"
+                spellcheck="false"
+                required>
             </div>
 
             <div class="form-group col-md-3">
@@ -143,33 +161,31 @@
           </fieldset>
 
           <fieldset>
-            <legend>Image Path</legend>
-<!--
-            <div class="form-group col-md-12">
-              <label for="found_site">How did you find out about the site?</label>
-              <select class="form-control" name="" id="found_site">
-                <option>Company</option>
-                <option>Friend</option>
-                <option>Colleague</option>
-                <option>Advertisement</option>
-                <option>Google Search</option>
-                <option>Online Article</option>
-                <option value="other" >Other</option>
-              </select>
+            <legend>Screen Images (Optional)</legend>
+
+            <div class="form-group col-md-10">
+              <input
+                type="text"
+                class="form-control"
+                name="images-path"
+                id="images-path"
+                placeholder="Optional ATM screen image directory"
+                title="Directory containing external ATM screen assets">
+
+              <small class="help-block">
+                Leave blank to operate without external screen images.
+              </small>
             </div>
 
-            <div class="form-group col-md-12 hidden">
-              <label for="specify">Please Specify</label>
-              <textarea class="form-control" id="specify" name=""></textarea>
+            <div class="form-group col-md-2">
+              <button
+                type="button"
+                id="open-file-manager"
+                class="btn btn-default glyphicon glyphicon-folder-open"
+                title="Select image directory"
+                aria-label="Select image directory">
+              </button>
             </div>
--->
-          <div class="form-group col-md-10">
-            <input type="text" class="form-control" name="images-path" id="images-path" placeholder="Path to the ATM images (required)" title="Path to the ATM images (required)" required>
-          </div>
-          <div class="form-group col-md-2">
-            <button id="open-file-manager" class="btn btn-default glyphicon glyphicon-folder-open"></button>
-          </div>
-
           </fieldset>
 <!--
           <div class="form-group">
@@ -193,9 +209,22 @@
 
           <div class="form-group">
             <div class="col-md-12">
-              <button type="submit" class="btn btn-primary" id="settings-submit-button" disabled>
-                Continue
+
+              <div
+                id="settings-validation-message"
+                class="help-block"
+                role="status"
+                aria-live="polite">
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                id="settings-submit-button"
+                disabled>
+                Start Simulator
               </button>
+
             </div>
           </div>
 

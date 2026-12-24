@@ -7,7 +7,14 @@ const Parser = nodeRequire('ndc-parser');
 let parser = new Parser();
 
 ipc.on('parse-host-message', (event, data) => {
-  var parsed = parser.parseHostMessage(data);
+  const packet = Buffer.from(data);
+
+  const parsed = parser.parseHostMessage(packet);
+
+  if (!parsed) {
+    log.warn('Unsupported NDC host message');
+    return;
+  }
   log.info('Host message parsed:' + trace.object(parsed));
   ipc.send('host-message-parsed', parsed);
 })

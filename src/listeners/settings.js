@@ -64,7 +64,7 @@ $(function () {
     }
 
     try {
-      const kcv = crypto.getKeyCheckValue(key);
+      const kcv = atmCrypto.getKeyCheckValue(key);
 
       checkValue.val(kcv || '');
     } catch (error) {

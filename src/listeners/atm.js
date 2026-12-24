@@ -3,7 +3,7 @@
  */
 
 // Share the cryptographic service owned by the ATM controller.
-const crypto = atm.crypto;
+const atmCrypto = atm.crypto;
 
 ipc.on('atm-process-host-message', (event, message) => {
   const hadInitialState = Boolean(atm.states.get('000'));

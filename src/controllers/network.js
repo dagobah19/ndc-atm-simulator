@@ -57,9 +57,43 @@ class Network {
         this.log.warn('Connection closed');
       });
 
-      this.client.on('data', (data) => {
-        this.trace.trace(data, ' << ' + data.length + ' bytes received:');
-        this.ipc.send('network-data-received', data);
+      const client = this.client;
+
+      let pending = Buffer.alloc(0);
+
+      client.on('data', chunk => {
+        pending = Buffer.concat([pending, chunk]);
+
+        while (pending.length >= 2) {
+          const length = pending.readUInt16BE(0);
+
+          if (length === 0) {
+            this.log.warn('Zero-length NDC message');
+
+            client.destroy();
+
+            this.isConnected = false;
+
+            this.ipc.send(
+              'network-connection-status-change',
+              false
+            );
+
+            return;
+          }
+
+          if (pending.length < length + 2) {
+            return;
+          }
+
+          const packet = Buffer.from(
+            pending.subarray(0, length + 2)
+          );
+
+          pending = pending.subarray(length + 2);
+
+          this.ipc.send('network-data-received', packet);
+        }
       });
     }else{
       this.client.end();

@@ -202,10 +202,16 @@ $(function () {
   ['master', 'pin'].forEach((type) => {
     keys[type] = '';
     setInterval(function() {
-      if(crypto.getKey(type)[0] != keys[type]){
-        keys[type] = cards.decorateCardNumber(crypto.getKey(type)[0]);
-        $('#' + type + '-key').val(keys[type]);
-        $('#' + type + '-key-cv').val(crypto.getKey(type)[1]);
+      const [keyValue, checkValue] = atmCrypto.getKey(type);
+
+      const formattedKey = cards.decorateCardNumber(keyValue);
+
+      if (formattedKey !== keys[type]) {
+        keys[type] = formattedKey;
+
+        $('#' + type + '-key').val(formattedKey);
+
+        $('#' + type + '-key-cv').val(checkValue);
       }
     }, 500);
   });
